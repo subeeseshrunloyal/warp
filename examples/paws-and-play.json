@@ -1,0 +1,16 @@
+{
+  "business": "Paws & Play Austin",
+  "period": "1 Jan – 20 Dec 2026",
+  "year": 2026,
+  "handle": "pawsandplayatx",
+  "shareUrl": "https://runloyal.com/wrapped/paws-and-play-austin-2026",
+  "cards": [
+    { "eyebrow": "Pets in your care", "value": 412, "sub": "pets visited at least once", "note": "Distinct pets that visited this year.", "photo": "../assets/photos/card-01.jpg" },
+    { "eyebrow": "Families trusted you", "value": 377, "sub": "pet parents booked with you", "photo": "../assets/photos/card-02.jpg" },
+    { "eyebrow": "Most-loved service", "value": "Grooming Deluxe", "sub": "booked 1,204 times", "photo": "../assets/photos/card-19.jpg" },
+    { "eyebrow": "Top breeds", "value": "Labrador", "sub": "31 pets", "photo": "../assets/photos/card-15.jpg",
+      "bars": [["Labrador", 31], ["Poodle", 22], ["Beagle", 12]] },
+    { "eyebrow": "Star guest", "value": "Biscuit", "sub": "96 visits this year", "photo": "../assets/photos/card-13.jpg" },
+    { "eyebrow": "The nice list", "value": 58, "sub": "families visited 11+ times", "note": "Thank you for a wonderful 2026.", "photo": "../assets/photos/card-20.jpg" }
+  ]
+}

@@ -1,0 +1,709 @@
+<!DOCTYPE html>
+<!-- GENERATED from index.html (phone-locked layout). Edit index.html and regenerate. -->
+<html lang="en" class="m">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Wrapped → Reel, GIF, Slideshow (mobile)</title>
+<meta name="claude:search" content="Phone version. Turns a pet business's year-in-review Wrapped cards into an MP4 reel, a looping GIF or a carousel slideshow, right in the browser. Pick cards, preview the result, then download it as photos or a video, or send it to Instagram, Facebook, X, LinkedIn, WhatsApp or email as photos or a video. Works on desktop and phones, like a Spotify Wrapped story maker.">
+<style>
+  @font-face { font-family: 'DM Sans'; src: url(assets/fonts/DMSans-latin.woff2) format('woff2'); font-weight: 100 1000; }
+  @font-face { font-family: 'Fredoka'; src: url(assets/fonts/Fredoka-latin.woff2) format('woff2'); font-weight: 300 700; }
+  * { box-sizing: border-box; }
+  body { margin: 0; min-height: 100vh; background: #FBF3E4; color: #1C2B1F; font-family: 'DM Sans', system-ui, sans-serif; }
+  .wrap { max-width: 1240px; margin: 0 auto; padding: 32px 24px 64px; display: grid; grid-template-columns: 360px 1fr; gap: 40px; align-items: start; }
+  .side { display: flex; flex-direction: column; gap: 16px; position: sticky; top: 24px; }
+  .wrap > * { min-width: 0; }  /* let the swipeable card row scroll instead of widening the page */
+  @media (max-width: 900px) {
+    .wrap { grid-template-columns: minmax(0, 1fr); }
+    .side { position: static; }
+    .stage { max-width: 320px; margin: 0 auto; }
+  }
+  .eyebrow { margin: 0; font-size: 14px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #1B7980; }
+  h1 { margin: 8px 0 0; font-family: 'Fredoka', 'DM Sans', sans-serif; font-weight: 700; font-size: 40px; line-height: 1; }
+  h2 { margin: 0; font-family: 'Fredoka', 'DM Sans', sans-serif; font-size: 26px; }
+  .stage { position: relative; width: 100%; aspect-ratio: 9/16; border-radius: 28px; overflow: hidden; box-shadow: 0 16px 0 rgba(28,43,31,.10); background: #1C2B1F; transition: aspect-ratio .2s; }
+  .stage canvas, .stage video, .stage img { position: absolute; inset: 0; width: 100%; height: 100%; display: block; object-fit: contain; background: #1C2B1F; }
+  .tag { position: absolute; left: 14px; top: 14px; z-index: 2; background: rgba(28,43,31,.75); color: #FBF3E4; font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; border-radius: 999px; padding: 6px 12px; }
+  .slide-nav { display: flex; align-items: center; justify-content: center; gap: 14px; }
+  .rb { width: 44px; height: 44px; border-radius: 999px; border: 2px solid #1C2B1F; background: #FFFDF8; color: #1C2B1F; cursor: pointer; font: 700 20px 'DM Sans'; }
+  .rb:disabled { opacity: .35; cursor: default; }
+  .slide-count { font-family: 'Fredoka', sans-serif; font-size: 22px; font-weight: 600; min-width: 80px; text-align: center; font-variant-numeric: tabular-nums; }
+  .panel { background: #FFFDF8; border-radius: 28px; padding: 28px; box-shadow: 0 16px 0 rgba(28,43,31,.08); display: flex; flex-direction: column; gap: 18px; }
+  .row { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+  .spacer { flex: 1; }
+  .pill { height: 48px; padding: 0 22px; border-radius: 999px; border: 2px solid #1C2B1F; background: #FFFDF8; color: #1C2B1F; font: 700 16px 'DM Sans', sans-serif; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; }
+  .pill.dark { background: #1C2B1F; color: #FBF3E4; }
+  .pill.sm { height: 36px; padding: 0 14px; font-size: 14px; }
+  .pill:disabled { opacity: .4; cursor: not-allowed; }
+  .pill:focus-visible, .rb:focus-visible, .fmt:focus-visible, .card:focus-within { outline: 3px solid #1B9AAA; outline-offset: 3px; }
+  .note { margin: 0; font-size: 14px; color: #4A5A4D; line-height: 1.45; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 12px; max-height: 460px; overflow: auto; padding: 4px; }
+  .card { position: relative; display: flex; flex-direction: column; gap: 6px; cursor: pointer; border-radius: 16px; padding: 6px; border: 2px solid #EADFCB; background: #FFFDF8; transition: border-color .15s, opacity .15s; }
+  .card canvas { width: 100%; aspect-ratio: 9/16; border-radius: 10px; display: block; }
+  .card input { position: absolute; top: 12px; left: 12px; width: 22px; height: 22px; accent-color: #1B7980; cursor: pointer; }
+  .card span { font-size: 12px; font-weight: 700; line-height: 1.25; padding: 0 2px 2px; }
+  .card.on { border-color: #1B7980; background: #D7ECEC; }
+  .card:not(.on) canvas { opacity: .45; }
+  .fmts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+  .fmt { border: 2px solid #EADFCB; background: #FFFDF8; border-radius: 16px; padding: 14px 16px; text-align: left; cursor: pointer; font: 700 17px 'DM Sans', sans-serif; color: #1C2B1F; }
+  .fmt small { display: block; font-weight: 500; font-size: 13px; color: #4A5A4D; margin-top: 4px; line-height: 1.35; }
+  .fmt[aria-pressed="true"] { border-color: #1B7980; background: #D7ECEC; }
+  .fmt:disabled { cursor: not-allowed; opacity: .6; }
+  .bar { height: 12px; border-radius: 999px; background: #EADFCB; overflow: hidden; }
+  .bar > div { height: 100%; width: 0; background: #1B9AAA; border-radius: 999px; transition: width .2s ease; }
+  .err { margin: 0; color: #8E4A60; font-weight: 700; white-space: pre-line; }
+  .warn { margin: 0; font-size: 14px; color: #8E4A60; font-weight: 700; }
+  .actions { position: relative; display: flex; gap: 16px; justify-content: flex-end; flex-wrap: wrap; }
+  .actions .pill svg { flex: 0 0 auto; }
+  .menu { position: absolute; right: 0; bottom: 60px; z-index: 5; width: 420px; max-width: calc(100vw - 48px); background: #FFFDF8; border-radius: 22px; box-shadow: 0 20px 50px rgba(28,43,31,.28); padding: 10px; display: flex; flex-direction: column; gap: 4px; }
+  .menu-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 0 2px 6px 10px; }
+  .menu-head p { margin: 0; font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #4A5A4D; }
+  .menu-x { width: 36px; height: 36px; border-radius: 999px; border: 0; background: #F3E9D7; color: #1C2B1F; display: flex; align-items: center; justify-content: center; cursor: pointer; padding: 0; }
+  .menu-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; padding: 0 4px; }
+  .menu-grid a { height: 58px; border-radius: 14px; background: #F6EFE3; color: #1C2B1F; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; text-decoration: none; font: 700 13px 'DM Sans', sans-serif; }
+  .menu-grid a:hover { filter: brightness(.96); }
+  .menu-grid a:not([href]) { cursor: pointer; }
+  .menu-grid a:focus-visible, .menu-x:focus-visible { outline: 3px solid #1B9AAA; outline-offset: 2px; }
+  .toast { position: fixed; left: 50%; bottom: 28px; transform: translateX(-50%); z-index: 10; background: #1B7980; color: #FBF3E4; border-radius: 999px; padding: 10px 20px; font-size: 16px; font-weight: 700; max-width: calc(100vw - 32px); text-align: center; opacity: 0; transition: opacity .2s; pointer-events: none; }
+  .toast.on { opacity: 1; }
+  .menu-status { margin: 0 10px 8px; font-size: 13px; font-weight: 700; color: #1B7980; }
+  .menu-status:empty { display: none; }
+  .logo { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; flex: none; }
+  .logo svg { width: 22px; height: 22px; }
+  .logo.ring { box-shadow: inset 0 0 0 1.5px #EADFCB; }
+  .menu-grid a.waiting { opacity: .45; pointer-events: none; }
+  /* step 2 for WhatsApp / Facebook / Instagram: send as photos or video */
+  .menu-title { display: flex; align-items: center; gap: 8px; min-width: 0; }
+  .menu-back:focus-visible { outline: 3px solid #1B9AAA; outline-offset: 2px; }
+  .menu-pick { display: flex; flex-direction: column; gap: 10px; padding: 0 4px 4px; }
+  .kind-opts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .kind-opt { height: 58px; border: 2px solid transparent; border-radius: 14px; background: #F3E9D7; color: #1C2B1F; padding: 0; cursor: pointer; display: grid; place-items: center; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .kind-opt[aria-pressed="true"] { border-color: #1C2B1F; background: #FFFDF8; }
+  .kind-opt:hover { filter: brightness(.97); }
+  .kind-opt:focus-visible { outline: 3px solid #1B9AAA; outline-offset: 2px; }
+  .kind-opt:disabled { opacity: .45; cursor: not-allowed; }
+  .kind-go { width: 100%; justify-content: center; text-decoration: none; }
+  .kind-go[aria-disabled="true"] { opacity: .5; pointer-events: none; }
+  .menu-hint { margin: 0 6px; font-size: 12px; line-height: 1.4; color: #4A5A4D; }
+  .menu-hint a { color: #1B7980; font-weight: 700; }
+  .backdrop { display: none; }
+
+  /* ---------- phones ---------- */
+  @media (max-width: 700px) {
+    .wrap { padding: 16px 14px calc(96px + env(safe-area-inset-bottom)); gap: 18px; }
+    h1 { font-size: 28px; }
+    h2 { font-size: 20px; }
+    .eyebrow { font-size: 12px; }
+    .side { gap: 10px; }
+    .stage { width: min(100%, calc(56vh * var(--ar, .5625))); margin: 0 auto; border-radius: 20px; max-width: none; }
+    .tag { font-size: 11px; left: 10px; top: 10px; padding: 5px 10px; }
+    #stage-note { text-align: center; font-size: 13px; }
+    .panel { padding: 18px 16px; border-radius: 22px; gap: 14px; }
+    .pill.sm { height: 34px; padding: 0 12px; font-size: 13px; }
+    /* cards: one swipeable row */
+    .grid { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 96px; overflow-x: auto; overflow-y: hidden; max-height: none; scroll-snap-type: x proximity; padding: 4px 2px 10px; gap: 10px; }
+    .card { scroll-snap-align: start; padding: 5px; border-radius: 14px; }
+    .card input { top: 9px; left: 9px; width: 20px; height: 20px; }
+    .card span { font-size: 11px; }
+    .fmts { gap: 8px; }
+    .fmt { padding: 10px 10px; font-size: 15px; border-radius: 14px; }
+    .fmt small { font-size: 11px; }
+    /* Share / Download: bar pinned to the bottom of the screen */
+    .actions { position: fixed; left: 0; right: 0; bottom: 0; z-index: 8; gap: 10px; flex-wrap: nowrap; padding: 10px 14px calc(10px + env(safe-area-inset-bottom)); background: #FFFDF8; box-shadow: 0 -8px 24px rgba(28,43,31,.12); }
+    .actions .pill { flex: 1; justify-content: center; height: 52px; padding: 0 12px; font-size: 15px; }
+    /* share menu: bottom sheet */
+    .menu { position: fixed; left: 0; right: 0; bottom: 0; width: auto; max-width: none; border-radius: 24px 24px 0 0; padding: 12px 12px calc(14px + env(safe-area-inset-bottom)); z-index: 20; }
+    .menu::before { content: ''; width: 40px; height: 5px; border-radius: 999px; background: #EADFCB; align-self: center; margin-bottom: 6px; }
+    .menu-grid a { height: 60px; font-size: 12px; }
+    .backdrop { display: block; position: fixed; inset: 0; z-index: 7; background: rgba(28,43,31,.45); }
+    .toast { bottom: calc(84px + env(safe-area-inset-bottom)); font-size: 14px; }
+  }
+  html.m .wrap { padding: 16px 14px calc(96px + env(safe-area-inset-bottom)); gap: 18px; }
+  html.m h1 { font-size: 28px; }
+  html.m h2 { font-size: 20px; }
+  html.m .eyebrow { font-size: 12px; }
+  html.m .side { gap: 10px; }
+  html.m .stage { width: min(100%, calc(56vh * var(--ar, .5625))); margin: 0 auto; border-radius: 20px; max-width: none; }
+  html.m .tag { font-size: 11px; left: 10px; top: 10px; padding: 5px 10px; }
+  html.m #stage-note { text-align: center; font-size: 13px; }
+  html.m .panel { padding: 18px 16px; border-radius: 22px; gap: 14px; }
+  html.m .pill.sm { height: 34px; padding: 0 12px; font-size: 13px; }
+  html.m /* cards: one swipeable row */
+    .grid { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 96px; overflow-x: auto; overflow-y: hidden; max-height: none; scroll-snap-type: x proximity; padding: 4px 2px 10px; gap: 10px; }
+  html.m .card { scroll-snap-align: start; padding: 5px; border-radius: 14px; }
+  html.m .card input { top: 9px; left: 9px; width: 20px; height: 20px; }
+  html.m .card span { font-size: 11px; }
+  html.m .fmts { gap: 8px; }
+  html.m .fmt { padding: 10px 10px; font-size: 15px; border-radius: 14px; }
+  html.m .fmt small { font-size: 11px; }
+  html.m /* Share / Download: bar pinned to the bottom of the screen */
+    .actions { position: fixed; left: 0; right: 0; bottom: 0; z-index: 8; gap: 10px; flex-wrap: nowrap; padding: 10px 14px calc(10px + env(safe-area-inset-bottom)); background: #FFFDF8; box-shadow: 0 -8px 24px rgba(28,43,31,.12); }
+  html.m .actions .pill { flex: 1; justify-content: center; height: 52px; padding: 0 12px; font-size: 15px; }
+  html.m /* share menu: bottom sheet */
+    .menu { position: fixed; left: 0; right: 0; bottom: 0; width: auto; max-width: none; border-radius: 24px 24px 0 0; padding: 12px 12px calc(14px + env(safe-area-inset-bottom)); z-index: 20; }
+  html.m .menu::before { content: ''; width: 40px; height: 5px; border-radius: 999px; background: #EADFCB; align-self: center; margin-bottom: 6px; }
+  html.m .menu-grid a { height: 60px; font-size: 12px; }
+  html.m .backdrop { display: block; position: fixed; inset: 0; z-index: 7; background: rgba(28,43,31,.45); }
+  html.m .toast { bottom: calc(84px + env(safe-area-inset-bottom)); font-size: 14px; }
+  /* phone-locked mode (mobile artifact): a phone-width column, also on a wide screen */
+  html.m .wrap { grid-template-columns: minmax(0, 1fr); max-width: 430px; }
+  html.m .side { position: static; }
+  html.m .actions, html.m .menu { left: max(0px, calc(50% - 215px)); right: max(0px, calc(50% - 215px)); }
+  html.m .toast { max-width: 400px; }
+  html.m .fmts { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  html.sheet .toast { bottom: auto; top: calc(16px + env(safe-area-inset-top)); }  /* keep the toast off the share sheet */
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="side">
+    <div>
+      <p class="eyebrow" id="biz">Loading…</p>
+      <h1>Wrapped → <span id="h-fmt">Reel</span></h1>
+    </div>
+    <div class="stage" id="stage">
+      <span class="tag" id="stage-tag">Live preview</span>
+      <canvas id="pv" width="540" height="960" aria-label="Live preview of the picked cards"></canvas>
+      <video id="out-video" controls playsinline loop hidden aria-label="Your reel"></video>
+      <img id="out-img" alt="" hidden>
+    </div>
+    <div class="slide-nav" id="slide-nav" hidden>
+      <button class="rb" id="s-prev" aria-label="Previous slide">‹</button>
+      <span class="slide-count" id="s-count">1 / 1</span>
+      <button class="rb" id="s-next" aria-label="Next slide">›</button>
+    </div>
+    <p class="note" id="stage-note"></p>
+  </div>
+
+  <div class="panel">
+    <div class="row">
+      <div>
+        <h2>1 · Pick your cards</h2>
+        <p class="note" id="count"></p>
+      </div>
+      <span class="spacer"></span>
+      <button class="pill sm" id="all">Select all</button>
+      <button class="pill sm" id="none">Clear</button>
+    </div>
+    <div class="grid" id="grid" role="group" aria-label="Cards"></div>
+
+    <p class="warn" id="warn" hidden></p>
+
+    <h2>2 · Download or share</h2>
+    <div id="making" hidden>
+      <p class="note" role="status" style="font-weight:700;color:#1C2B1F;margin-bottom:8px" id="making-text"></p>
+      <div class="bar"><div id="bar"></div></div>
+    </div>
+    <p class="err" id="err" hidden></p>
+    <p class="note" id="result-meta" style="font-weight:700;color:#1C2B1F"></p>
+    <div class="actions">
+      <button class="pill" id="cancel" hidden>Cancel</button>
+      <button type="button" class="pill dark" id="share" aria-haspopup="menu" aria-expanded="false">
+        <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12v8h16v-8M12 3v12M7 8l5-5 5 5"/></svg>
+        Share with…
+      </button>
+      <button type="button" class="pill" id="download">
+        <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M4 20h16"/></svg>
+        <span id="download-label">Download reel</span>
+      </button>
+      <div class="menu" role="menu" aria-label="Share with" id="menu" hidden>
+        <div class="menu-head">
+          <div class="menu-title">
+            <button type="button" class="menu-x menu-back" id="menu-back" aria-label="Back to share options" hidden><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+            <p id="menu-title">Share with</p>
+          </div>
+          <button type="button" class="menu-x" id="menu-x" aria-label="Close share options"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+        </div>
+        <p class="menu-status" id="menu-status" role="status"></p>
+        <div class="menu-grid" id="menu-grid"></div>
+        <div class="menu-pick" id="menu-pick" hidden>
+          <div class="kind-opts">
+            <button type="button" class="kind-opt" data-kind="slideshow" aria-pressed="false">
+              <svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h18v14H3zM3 16l5-5 4 4 3-3 6 6M15.5 8.5h.01"/></svg>
+              <span class="sr">Photos, </span><small class="sr" id="kind-photos-sub"></small>
+            </button>
+            <button type="button" class="kind-opt" data-kind="reel" aria-pressed="false">
+              <svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h13v12H3zM16 10l5-3v10l-5-3"/></svg>
+              <span class="sr">Video, </span><small class="sr" id="kind-video-sub"></small>
+            </button>
+          </div>
+          <a class="pill dark kind-go" id="kind-go" href="#" target="_blank" rel="noopener" role="button" hidden></a>
+          <p class="menu-hint" id="menu-hint"></p>
+        </div>
+      </div>
+    </div>
+    <p class="note">Everything is made in this browser. Nothing is uploaded.</p>
+  </div>
+</div>
+<div class="backdrop" id="backdrop" hidden></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script type="module">
+import { SAMPLE_WRAPPED, normalizeWrapped } from './wrapped-data.js';
+import { FORMATS, loadFonts, loadImages, buildTimeline, renderFrame } from './wrapped-renderer.js';
+import { exportReel, exportGif, exportSlideshow, zipFiles, downloadBlob, isArtifact } from './wrapped-export.js';
+
+const $ = (id) => document.getElementById(id);
+
+// what each format looks like in this page
+const FMT = {
+  reel:      { label: 'Reel',      noun: 'reel',      ratio: '9 / 16', layout: 'tall',     cardSeconds: 2.6, intro: true,  outro: true,
+               note: 'Plays the cards you pick. Create the reel to get the MP4 file.' },
+  gif:       { label: 'GIF',       noun: 'GIF',       ratio: '1 / 1',  layout: 'square',   cardSeconds: 1.8, intro: false, outro: true,
+               note: 'Plays the cards you pick. Create the GIF to get the file.' },
+  slideshow: { label: 'Slideshow', noun: 'slideshow', ratio: '4 / 5',  layout: 'portrait', cardSeconds: 2.0, intro: true,  outro: true, still: true,
+               note: 'Flips through the slides you’ll get: a cover, one per card, and a thank-you. The cover and thank-you are left out if they’d take it past 20 photos.' },
+  // square photos for Instagram, which crops carousel photos to 1:1
+  square:    { label: 'Square photos', noun: 'photos', ratio: '1 / 1', layout: 'square', cardSeconds: 2.0, intro: true, outro: true, still: true,
+               note: 'Square photos for Instagram, so nothing gets cropped.' },
+};
+const CAROUSEL_MAX = 20; // Instagram / Facebook carousel limit
+// slideshow: the KO's cards come first; the cover and thank-you slides are added only while the total stays within a carousel
+const extras = (n) => ({ cover: n + 1 <= CAROUSEL_MAX, outro: n + 2 <= CAROUSEL_MAX });
+const slideCount = (n) => { const x = extras(n); return n + x.cover + x.outro; };
+
+/* ---- this KO's cards: ?data=<url to JSON> or the sample ---- */
+let data;
+try {
+  // which KO: ?data=<json url> (normal web), or #paws-and-play (works inside a Claude artifact too)
+  const src = new URLSearchParams(location.search).get('data') || (location.hash === '#paws-and-play' ? 'examples/paws-and-play.json' : null);
+  let raw = SAMPLE_WRAPPED;
+  if (src) {
+    const res = await fetch(src);
+    if (!res.ok) throw new Error(`${src} → HTTP ${res.status}`);
+    raw = await res.json();
+    const base = new URL(src, location.href);   // photo paths are relative to the JSON file
+    (raw.cards || []).forEach(c => { for (const k of ['photo', 'image', 'imageUrl', 'photoUrl']) if (c[k]) c[k] = new URL(c[k], base).href; });
+  }
+  data = normalizeWrapped(raw);
+} catch (e) {
+  $('err').hidden = false; $('err').textContent = 'Could not load this KO’s cards:\n' + e.message;
+  throw e;
+}
+$('biz').textContent = `${data.business} · ${data.period}`;
+document.title = `${data.business} — Wrapped`;
+
+await loadFonts();
+const imgs = await loadImages(data);
+const picked = new Set(data.cards.map((_, i) => i));
+const state = { fmt: 'reel', busy: null, result: null, urls: [], slide: 0 };
+const pickedData = () => ({ ...data, cards: data.cards.filter((_, i) => picked.has(i)) });
+const slug = data.business.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+
+/* ---- card picker with thumbnails ---- */
+data.cards.forEach((c, i) => {
+  const label = document.createElement('label');
+  label.className = 'card on';
+  label.innerHTML = `<input type="checkbox" checked><canvas width="216" height="384"></canvas><span></span>`;
+  label.querySelector('input').setAttribute('aria-label', `${i + 1}. ${c.eyebrow}`);
+  label.querySelector('span').textContent = `${String(i + 1).padStart(2, '0')} · ${c.eyebrow}`;
+  const tl = buildTimeline(data, { scope: i, intro: false, outro: false, cardSeconds: 3 });
+  // the renderer scales to the canvas size, so thumbnails are drawn small directly
+  renderFrame(label.querySelector('canvas').getContext('2d'), data, tl, 2.9, imgs, { layout: 'tall', kenBurns: false, countUp: true, staticProgress: true });
+  label.querySelector('input').onchange = (e) => {
+    e.target.checked ? picked.add(i) : picked.delete(i);
+    label.classList.toggle('on', e.target.checked);
+    changed();
+  };
+  $('grid').appendChild(label);
+});
+function setAll(on) {
+  $('grid').querySelectorAll('.card').forEach((el, i) => { el.querySelector('input').checked = on; el.classList.toggle('on', on); on ? picked.add(i) : picked.delete(i); });
+  changed();
+}
+$('all').onclick = () => setAll(true);
+$('none').onclick = () => setAll(false);
+
+/* ---- format choice ---- */
+function selectFormat(fmt) {
+  state.fmt = fmt;
+  changed();
+}
+
+/* ---- live preview (same renderer as the export) ---- */
+const pv = $('pv'), pctx = pv.getContext('2d');
+let tl = null, t0 = 0, pdata = null;
+function fmtLength(f, n) {
+  if (!n) return '';
+  if (FMT[f].still) return `${slideCount(n)} images`;
+  const s = Math.round(buildTimeline({ ...data, cards: data.cards.slice(0, n) }, { scope: 'all', cardSeconds: FMT[f].cardSeconds, intro: FMT[f].intro, outro: FMT[f].outro }).duration);
+  return s >= 60 ? `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}` : `${s} s`;
+}
+function changed() {
+  if (state.busy) return;
+  clearResult();
+  const f = FMT[state.fmt], size = FORMATS[state.fmt];
+  pdata = pickedData();
+  const n = pdata.cards.length;
+  // preview canvas: half resolution is plenty on screen and keeps phones smooth
+  pv.width = 540; pv.height = Math.round(540 * size.height / size.width);
+  $('stage').style.aspectRatio = f.ratio;
+  $('stage').style.setProperty('--ar', size.width / size.height);
+  const ex = f.still ? extras(n) : { cover: f.intro, outro: f.outro };
+  tl = n ? buildTimeline(pdata, { scope: 'all', cardSeconds: f.cardSeconds, intro: ex.cover, outro: ex.outro }) : null;
+  t0 = performance.now();
+  const left = f.still && n && !(ex.cover && ex.outro) ? (ex.cover ? ' (no thank-you slide, to fit a 20-photo carousel)' : ' (no cover or thank-you slide, to fit a 20-photo carousel)') : '';
+  $('count').textContent = `${n} of ${data.cards.length} cards picked` + (n ? ` · ${f.label.toLowerCase()} ≈ ${fmtLength(state.fmt, n)}${left}` : '');
+  $('h-fmt').textContent = f.label;
+  $('download-label').textContent = 'Download ' + (state.fmt === 'reel' ? 'reel' : state.fmt === 'gif' ? 'GIF' : 'images');
+  $('download').disabled = $('share').disabled = n === 0;
+  $('stage-note').textContent = f.note;
+  const over = f.still && n > CAROUSEL_MAX; // only when the cards alone don't fit
+  $('warn').hidden = !over;
+  $('warn').textContent = over ? `${n} cards: Instagram and Facebook carousels take up to ${CAROUSEL_MAX} photos. Pick ${n - CAROUSEL_MAX} fewer card${n - CAROUSEL_MAX > 1 ? 's' : ''} if it’s going to a carousel.` : '';
+}
+(function loop() {
+  if (!pv.hidden && !state.busy && !document.hidden) {
+    if (tl) {
+      const f = FMT[state.fmt];
+      let t = ((performance.now() - t0) / 1000) % tl.duration;
+      if (f.still) { // show each slide fully drawn, like the images you'll get
+        const sg = tl.segs.find(s => t < s.start + s.dur) || tl.segs[tl.segs.length - 1];
+        t = sg.start + sg.dur - .01;
+      }
+      renderFrame(pctx, pdata, tl, t, imgs, { layout: f.layout, kenBurns: !f.still && state.fmt === 'reel', countUp: true, staticProgress: state.fmt !== 'reel', transition: f.still ? 0 : undefined });
+    } else {
+      pctx.fillStyle = '#1C2B1F'; pctx.fillRect(0, 0, pv.width, pv.height);
+      pctx.fillStyle = '#FBF3E4'; pctx.font = "700 22px 'DM Sans'"; pctx.textAlign = 'center';
+      pctx.fillText('Pick at least one card', pv.width / 2, pv.height / 2);
+    }
+  }
+  requestAnimationFrame(loop);
+})();
+
+/* ---- results ---- */
+function show(kind) { // 'live' | 'video' | 'img'
+  pv.hidden = kind !== 'live'; $('out-video').hidden = kind !== 'video'; $('out-img').hidden = kind !== 'img';
+  $('slide-nav').hidden = !(kind === 'img' && FMT[state.fmt].still);
+}
+function clearResult() {
+  state.result = null; $('result-meta').textContent = ''; $('err').hidden = true;
+  const v = $('out-video'); v.pause(); v.removeAttribute('src'); v.load();
+  $('out-img').removeAttribute('src');
+  state.urls.forEach(u => URL.revokeObjectURL(u)); state.urls = [];
+  show('live'); $('stage-tag').textContent = 'Live preview';
+  if (FMT[state.fmt]) $('stage-note').textContent = FMT[state.fmt].note;
+}
+function showSlide(i) {
+  const n = state.urls.length;
+  state.slide = Math.max(0, Math.min(n - 1, i));
+  $('out-img').src = state.urls[state.slide];
+  $('out-img').alt = `Slide ${state.slide + 1} of ${n}`;
+  $('s-count').textContent = `${state.slide + 1} / ${n}`;
+  $('s-prev').disabled = state.slide === 0; $('s-next').disabled = state.slide === n - 1;
+}
+$('s-prev').onclick = () => showSlide(state.slide - 1);
+$('s-next').onclick = () => showSlide(state.slide + 1);
+
+const mb = (b) => (b / 1048576).toFixed(1) + ' MB';
+function lock(on) {
+  $('making').hidden = !on; $('cancel').hidden = !on;
+  $('download').disabled = $('share').disabled = on;
+  $('grid').querySelectorAll('input').forEach(x => x.disabled = on);
+  $('all').disabled = $('none').disabled = on;
+}
+
+/* ---- make the file once; Download and Share both reuse it ---- */
+let making = null; // the running make() promise
+function ensureFile() {
+  if (state.result) return Promise.resolve(state.result);
+  if (!making) making = make().finally(() => { making = null; });
+  return making;
+}
+async function make() {
+  clearResult();
+  const fmt = state.fmt, f = FMT[fmt], ac = new AbortController();
+  state.busy = ac; lock(true);
+  const onProgress = (p) => { const pc = Math.round(p * 100); $('bar').style.width = pc + '%'; $('making-text').textContent = `Creating your ${f.noun}… ${pc}%`; if (!pickTarget || $('menu-pick').querySelector('[aria-pressed="true"]')) $('menu-status').textContent = `Making your ${f.noun}… ${pc}%`; };
+  onProgress(0);
+  const started = performance.now();
+  try {
+    const opts = { scope: 'all', onProgress, signal: ac.signal };
+    const secs = () => ((performance.now() - started) / 1000).toFixed(1) + ' s';
+    if (fmt === 'reel') {
+      const blob = await exportReel(pdata, opts);
+      state.result = { blob, name: `${slug}-${data.year}-wrapped.mp4` };
+      state.urls = [URL.createObjectURL(blob)];
+      const v = $('out-video'); v.src = state.urls[0]; show('video'); v.play().catch(() => {});
+      $('result-meta').textContent = `Reel ready · ${pdata.cards.length} cards · ${mb(blob.size)} · made in ${secs()}`;
+    } else if (fmt === 'gif') {
+      const blob = await exportGif(pdata, opts);
+      state.result = { blob, name: `${slug}-${data.year}-wrapped.gif` };
+      state.urls = [URL.createObjectURL(blob)];
+      $('out-img').src = state.urls[0]; $('out-img').alt = 'Your Wrapped GIF'; show('img');
+      $('result-meta').textContent = `GIF ready · ${pdata.cards.length} cards · ${mb(blob.size)} · made in ${secs()}`;
+    } else {
+      const files = await exportSlideshow(pdata, { ...opts, ...extras(pdata.cards.length), format: fmt === 'square' ? 'square' : 'slideshow' });
+      state.result = { files, name: `${slug}-${data.year}-wrapped-slideshow.zip` };
+      state.urls = files.map(x => URL.createObjectURL(x.blob));
+      show('img'); showSlide(0);
+      const total = files.reduce((a, x) => a + x.blob.size, 0);
+      $('result-meta').textContent = `Slideshow ready · ${files.length} images · ${mb(total)} · made in ${secs()}`;
+    }
+    $('stage-tag').textContent = `Your ${f.noun} (${fmt === 'reel' ? 'MP4' : fmt === 'gif' ? 'GIF' : 'JPEG'})`;
+    $('stage-note').textContent = f.still ? 'These are the actual images. Use ‹ › to flip through them.' : 'This is the actual file. Change the cards or format to start over.';
+    if (!pickTarget) $('menu-status').textContent = `Your ${f.noun} is ready`;
+    $('menu-grid').querySelectorAll('a.waiting').forEach(a => a.classList.remove('waiting'));
+    return state.result;
+  } catch (e) {
+    $('menu-status').textContent = '';
+    if (e.name !== 'AbortError') { console.error(e); $('err').hidden = false; $('err').textContent = `Couldn’t create the ${f.noun}: ${e.message}`; }
+    throw e;
+  } finally {
+    state.busy = null; lock(false);
+  }
+}
+$('cancel').onclick = () => state.busy?.abort();
+
+async function saveFile() {
+  const r = await ensureFile();
+  await downloadBlob(r.files ? await zipFiles(r.files) : r.blob, r.name);
+  return r;
+}
+
+/* ---- toast (from the sample) ---- */
+function say(msg, ms = 3200) {
+  const el = $('toast'); el.textContent = msg; el.classList.add('on');
+  clearTimeout(say.t); say.t = setTimeout(() => el.classList.remove('on'), ms);
+}
+// fire-and-forget: never wait on the clipboard (a pending permission prompt would stall the UI)
+function copyText(v) {
+  const fallback = () => { const t = Object.assign(document.createElement('textarea'), { value: v }); t.style.position = 'fixed'; t.style.opacity = '0'; document.body.appendChild(t); t.select(); try { document.execCommand('copy'); } catch (__) {} t.remove(); };
+  try { navigator.clipboard.writeText(v).catch(fallback); } catch (_) { fallback(); }
+}
+
+function saveError(e) {
+  if (e?.name === 'AbortError') say('Cancelled');
+  else if (e?.code === 'declined') say('Download cancelled');
+  else if (e?.code === 'rate_limited') say('A download is already waiting for you to confirm');
+  else if (e?.code === 'host_unavailable') say('This app can’t save files. Open the page in a browser to download.');
+  else if (e?.code) say('Downloads aren’t available here');
+  // other errors are shown in the error line by make()
+}
+
+/* ---- Download ---- */
+const DOWNLOAD = { label: 'Download', download: true };
+$('download').onclick = () => { if ($('menu').hidden) openMenu(); showPick(DOWNLOAD); };
+
+/* ---- Share with… menu: same targets and links as the sample ---- */
+const fileWord = () => state.fmt === 'reel' ? 'reel' : state.fmt === 'gif' ? 'GIF' : 'images';
+function shareLinks() {
+  const url = data.shareUrl || location.href, e = encodeURIComponent;
+  const text = data.caption || `Our ${data.year}, wrapped at ${data.business}. Powered by RunLoyal`;
+  const I = {
+    ig: 'M4 7h3l2-3h6l2 3h3a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1zM12 9a4 4 0 1 0 0 8a4 4 0 1 0 0-8z',
+    fb: 'M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2M9 3a4 4 0 1 0 0 8a4 4 0 1 0 0-8zM23 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8',
+    x: 'M4 4l16 16M20 4L4 20', li: 'M3 8h18v12H3zM8 8V5a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v3M3 13h18',
+    wa: 'M21 11.5a8.4 8.4 0 0 1-12.4 7.4L3 20.5l1.6-5.4A8.4 8.4 0 1 1 21 11.5z', mail: 'M3 5h18v14H3zM3 6l9 7 9-7',
+    link: 'M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7',
+  };
+  const native = canShareFiles && !isArtifact ? [{ label: 'More apps…', icon: 'M18 8a3 3 0 1 0-3-3M6 15a3 3 0 1 0 0-6a3 3 0 1 0 0 6zM18 22a3 3 0 1 0 0-6a3 3 0 1 0 0 6zM8.6 13.5l6.8 4M15.4 6.5l-6.8 4', tint: '#1C2B1F', href: '#', native: true, ask: true, name: 'another app', app: '#', where: 'a post or chat', caption: text }] : [];
+  // official brand marks (Simple Icons, CC0); bg = the brand's own colour
+  const L = {
+    ig: { logo: 'M7.0301.084c-1.2768.0602-2.1487.264-2.911.5634-.7888.3075-1.4575.72-2.1228 1.3877-.6652.6677-1.075 1.3368-1.3802 2.127-.2954.7638-.4956 1.6365-.552 2.914-.0564 1.2775-.0689 1.6882-.0626 4.947.0062 3.2586.0206 3.6671.0825 4.9473.061 1.2765.264 2.1482.5635 2.9107.308.7889.72 1.4573 1.388 2.1228.6679.6655 1.3365 1.0743 2.1285 1.38.7632.295 1.6361.4961 2.9134.552 1.2773.056 1.6884.069 4.9462.0627 3.2578-.0062 3.668-.0207 4.9478-.0814 1.28-.0607 2.147-.2652 2.9098-.5633.7889-.3086 1.4578-.72 2.1228-1.3881.665-.6682 1.0745-1.3378 1.3795-2.1284.2957-.7632.4966-1.636.552-2.9124.056-1.2809.0692-1.6898.063-4.948-.0063-3.2583-.021-3.6668-.0817-4.9465-.0607-1.2797-.264-2.1487-.5633-2.9117-.3084-.7889-.72-1.4568-1.3876-2.1228C21.2982 1.33 20.628.9208 19.8378.6165 19.074.321 18.2017.1197 16.9244.0645 15.6471.0093 15.236-.005 11.977.0014 8.718.0076 8.31.0215 7.0301.0839m.1402 21.6932c-1.17-.0509-1.8053-.2453-2.2287-.408-.5606-.216-.96-.4771-1.3819-.895-.422-.4178-.6811-.8186-.9-1.378-.1644-.4234-.3624-1.058-.4171-2.228-.0595-1.2645-.072-1.6442-.079-4.848-.007-3.2037.0053-3.583.0607-4.848.05-1.169.2456-1.805.408-2.2282.216-.5613.4762-.96.895-1.3816.4188-.4217.8184-.6814 1.3783-.9003.423-.1651 1.0575-.3614 2.227-.4171 1.2655-.06 1.6447-.072 4.848-.079 3.2033-.007 3.5835.005 4.8495.0608 1.169.0508 1.8053.2445 2.228.408.5608.216.96.4754 1.3816.895.4217.4194.6816.8176.9005 1.3787.1653.4217.3617 1.056.4169 2.2263.0602 1.2655.0739 1.645.0796 4.848.0058 3.203-.0055 3.5834-.061 4.848-.051 1.17-.245 1.8055-.408 2.2294-.216.5604-.4763.96-.8954 1.3814-.419.4215-.8181.6811-1.3783.9-.4224.1649-1.0577.3617-2.2262.4174-1.2656.0595-1.6448.072-4.8493.079-3.2045.007-3.5825-.006-4.848-.0608M16.953 5.5864A1.44 1.44 0 1 0 18.39 4.144a1.44 1.44 0 0 0-1.437 1.4424M5.8385 12.012c.0067 3.4032 2.7706 6.1557 6.173 6.1493 3.4026-.0065 6.157-2.7701 6.1506-6.1733-.0065-3.4032-2.771-6.1565-6.174-6.1498-3.403.0067-6.156 2.771-6.1496 6.1738M8 12.0077a4 4 0 1 1 4.008 3.9921A3.9996 3.9996 0 0 1 8 12.0077', bg: 'radial-gradient(circle at 30% 107%, #fdf497 0, #fdf497 5%, #fd5949 45%, #d6249f 60%, #285AEB 90%)' },
+    fb: { logo: 'M9.101 23.691v-7.98H6.627v-3.667h2.474v-1.58c0-4.085 1.848-5.978 5.858-5.978.401 0 .955.042 1.468.103a8.68 8.68 0 0 1 1.141.195v3.325a8.623 8.623 0 0 0-.653-.036 26.805 26.805 0 0 0-.733-.009c-.707 0-1.259.096-1.675.309a1.686 1.686 0 0 0-.679.622c-.258.42-.374.995-.374 1.752v1.297h3.919l-.386 2.103-.287 1.564h-3.246v8.245C19.396 23.238 24 18.179 24 12.044c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.628 3.874 10.35 9.101 11.647Z', bg: '#0866FF' },
+    x:  { logo: 'M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.638 7.584H.474l8.6-9.83L0 1.154h7.594l5.243 6.932ZM17.61 20.644h2.039L6.486 3.24H4.298Z', bg: '#000000' },
+    li: { logo: 'M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z', bg: '#0A66C2' },
+    wa: { logo: 'M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z', bg: '#25D366' },
+    gm: { logo: 'M24 5.457v13.909c0 .904-.732 1.636-1.636 1.636h-3.819V11.73L12 16.64l-6.545-4.91v9.273H1.636A1.636 1.636 0 0 1 0 19.366V5.457c0-2.023 2.309-3.178 3.927-1.964L5.455 4.64 12 9.548l6.545-4.91 1.528-1.145C21.69 2.28 24 3.434 24 5.457z', bg: '#FFFFFF', fg: '#EA4335', ring: true },
+  };
+  return [
+    ...native,
+    { label: 'Instagram', ...L.ig, href: 'https://www.instagram.com/', copy: text + ' ' + url, ask: true, app: 'https://www.instagram.com/', where: 'a new post (Create)', max: 20, square: true, caption: text },
+    { label: 'Facebook', ...L.fb, href: 'https://www.facebook.com/sharer/sharer.php?u=' + e(url), copy: text + ' ' + url, ask: true, app: 'https://www.facebook.com/', where: 'a new post', max: 20, caption: text },
+    { label: 'X', ...L.x, href: 'https://twitter.com/intent/tweet?text=' + e(text) + '&url=' + e(url), ask: true, app: 'https://x.com/compose/post', where: 'a new post', max: 4, caption: text },
+    { label: 'LinkedIn', ...L.li, href: 'https://www.linkedin.com/sharing/share-offsite/?url=' + e(url), ask: true, app: 'https://www.linkedin.com/feed/', where: 'a new post', max: 20, caption: text },
+    { label: 'WhatsApp', ...L.wa, href: 'https://wa.me/?text=' + e(text + ' ' + url), msg: true, ask: true, app: 'https://web.whatsapp.com/', appName: 'WhatsApp Web', where: 'a chat', caption: text },
+    { label: 'Email', ...L.gm, href: 'mailto:?subject=' + e(`Our ${data.year}, wrapped`) + '&body=' + e(text + '\n\n' + url), msg: true, ask: true, app: 'https://mail.google.com/mail/?view=cm&fs=1&su=' + e(`Our ${data.year}, wrapped`) + '&body=' + e(text), appName: 'Gmail',
+      alts: [{ label: 'Outlook', href: 'https://outlook.live.com/mail/0/deeplink/compose?subject=' + e(`Our ${data.year}, wrapped`) + '&body=' + e(text) },
+             { label: 'Mail app', href: 'mailto:?subject=' + e(`Our ${data.year}, wrapped`) + '&body=' + e(text) }], where: 'the email as attachments', mb: 25, caption: text },
+    { label: 'Copy link', icon: I.link, tint: '#FBE6EA', href: url, linkOnly: true },
+  ];
+}
+function buildMenu() {
+  const grid = $('menu-grid'); grid.innerHTML = '';
+  for (const sl of shareLinks()) {
+    const a = document.createElement('a');
+    a.href = sl.href; a.target = '_blank'; a.rel = 'noopener'; a.setAttribute('role', 'menuitem');
+    if (sl.native) { a.classList.add('native'); a.removeAttribute('target'); if (!state.result) a.classList.add('waiting'); }
+    // asks Photos or Video first: not a link, or the artifact frame would open the app's page right away
+    if (sl.ask) { a.removeAttribute('href'); a.removeAttribute('target'); a.tabIndex = 0; a.onkeydown = (ev) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); a.click(); } }; }
+    const logo = document.createElement('span'); logo.className = 'logo' + (sl.ring ? ' ring' : '');
+    logo.style.background = sl.bg || '#1C2B1F'; logo.style.color = sl.fg || '#FFFFFF';
+    logo.innerHTML = sl.logo
+      ? `<svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor"><path d="${sl.logo}"/></svg>`
+      : `<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="${sl.icon}"/></svg>`;
+    a.append(logo);
+    const name = Object.assign(document.createElement('span'), { className: 'sr', textContent: sl.label });
+    a.append(name); a.title = sl.label;
+    a.onclick = async (ev) => {
+      if (sl.ask) { ev.preventDefault(); showPick(sl); return; }  // WhatsApp / Facebook / Instagram: photos or video?
+      closeMenu();
+      if (sl.linkOnly) { ev.preventDefault(); copyText(sl.href); say('Link copied'); return; }
+      if (sl.native) { ev.preventDefault(); nativeShare(); return; }
+      // the link opens in a new tab straight away (it needs this click); the file is made and saved here,
+      // so it's ready to attach there
+      if (sl.copy) copyText(sl.copy);
+      say(state.result ? `Saving your ${fileWord()} for ${sl.label}…` : `Making your ${fileWord()} for ${sl.label}…`);
+      try {
+        await saveFile();
+        say(`Your ${fileWord()} is downloaded. Add it to your ${sl.label} ${sl.msg ? 'message' : 'post'}` + (sl.copy ? ' and paste the caption.' : '.'));
+      } catch (e) { saveError(e); }
+    };
+    grid.appendChild(a);
+  }
+}
+/* ---- step 2 for WhatsApp / Facebook / Instagram: send as Photos (slideshow JPEGs) or Video (MP4 reel) ---- */
+let pickTarget = null; // the share target being asked about
+const KIND_WORD = { slideshow: 'photos', reel: 'video' };
+function showGrid() {
+  pickTarget = null;
+  $('menu-title').textContent = 'Share with'; $('menu-back').hidden = true;
+  $('menu-pick').hidden = true; $('menu-grid').hidden = false;
+  $('menu-status').textContent = state.result ? `Your ${FMT[state.fmt].noun} is ready` : '';
+}
+function showPick(sl) {
+  pickTarget = sl;
+  const n = pdata.cards.length;
+  $('menu-title').textContent = sl.download ? 'Download as' : sl.native ? 'Send to another app as' : `Send to ${sl.label} as`; $('menu-back').hidden = false;
+  $('menu-grid').hidden = true; $('menu-pick').hidden = false;
+  const count = slideCount(n);
+  $('kind-photos-sub').textContent = `${count} images · ${sl.square ? '1:1 square' : '4:5'}` + (sl.max && count > sl.max ? ` · ${sl.label} takes ${sl.max} per post` : '');
+  $('kind-video-sub').textContent = `MP4 · 9:16 · ${fmtLength('reel', n)}`;
+  $('menu-pick').querySelectorAll('.kind-opt').forEach(b => b.title = b.textContent.replace(/\s+/g, ' ').trim());
+  $('menu-pick').querySelectorAll('.kind-opt').forEach(b => { b.setAttribute('aria-pressed', 'false'); b.disabled = n === 0; });
+  $('kind-go').hidden = true;
+  // say up front what will happen, before photos or video is picked
+  $('menu-hint').textContent = sl.download ? 'Pick photos or video to download.'
+    : canNative ? `Pick photos or video: the share menu opens with ${sl.native ? 'it' : `it attached, then pick ${sl.label}`}.`
+    : `A browser on a computer can’t put files into ${sl.label} by itself. Pick photos or video: it’s saved and ${sl.appName || sl.label} opens, so you can drag it into ${sl.where}.`;
+  $('menu-status').textContent = '';
+  $('menu-pick').querySelector('.kind-opt').focus();
+}
+async function chooseKind(kind) {
+  const sl = pickTarget;
+  $('menu-pick').querySelectorAll('.kind-opt').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.kind === kind)));
+  const fmt = kind === 'slideshow' && sl.square ? 'square' : kind; // Instagram gets square photos
+  if (state.fmt !== fmt) {
+    if (making) { state.busy?.abort(); await making.catch(() => {}); } // drop a file of the other kind being made
+    selectFormat(fmt);
+  }
+  const go = $('kind-go');
+  go.hidden = false; go.setAttribute('aria-disabled', 'true'); sl.app ? go.href = sl.app : go.removeAttribute('href'); go.textContent = `Getting your ${KIND_WORD[kind]} ready…`;
+  try { await ensureFile(); }
+  catch (e) { if (pickTarget === sl) { go.hidden = true; $('menu-status').textContent = ''; } saveError(e); return; }
+  if (pickTarget !== sl || state.fmt !== fmt || $('menu').hidden) return; // they moved on meanwhile
+  // sharing a file needs a fresh tap, so the last step is a button (a real link, so it opens the app's page on computers)
+  go.removeAttribute('aria-disabled');
+  $('menu-status').textContent = `Your ${KIND_WORD[kind]} ${kind === 'reel' ? 'is' : 'are'} ready`; go.textContent = sl.download ? `Download ${KIND_WORD[kind]}` : sl.native ? `Send ${KIND_WORD[kind]}…` : `Send ${KIND_WORD[kind]} to ${sl.label}`;
+  const r = state.result, bytes = r.files ? r.files.reduce((a, x) => a + x.blob.size, 0) : r.blob.size;
+  round = 0;
+  const rounds = canNative && !sl.download && kind === 'slideshow' ? Math.ceil(r.files.length / SHARE_MAX) : 1;
+  if (rounds > 1) go.textContent = roundLabel(sl, r.files.length);
+  const tooBig = sl.mb && bytes > sl.mb * 1048576 ? ` It’s ${mb(bytes)}: most email takes ${sl.mb} MB at most, so try ${kind === 'reel' ? 'Photos or ' : ''}fewer cards.` : '';
+  const hint = $('menu-hint');
+  hint.textContent = (canNative
+    ? `The share menu opens with the ${KIND_WORD[kind]} attached: pick ${sl.native ? 'any app' : sl.label} there.`
+    : `A browser on a computer can’t put files into ${sl.label} by itself. This saves the ${KIND_WORD[kind]}${kind === 'slideshow' && isArtifact ? ' (as a ZIP)' : ''} and opens ${sl.appName || sl.label}: then drag ${kind === 'reel' ? 'it' : 'them'} into ${sl.where}.`) + tooBig;
+  const cnt = slideCount(pdata.cards.length);
+  if (kind === 'slideshow' && sl.max && cnt > sl.max) hint.textContent += ` ${sl.label} takes ${sl.max} photos per post.`;
+  if (sl.download) hint.textContent = kind === 'slideshow' ? `${state.result.files.length} JPEG photos${isArtifact ? ', saved together as one ZIP' : ', saved as one ZIP'}.` : `One MP4 video, ${mb(bytes)}.`;
+  if (rounds > 1) hint.textContent += ` The share menu takes ${SHARE_MAX} photos at a time, so they go in ${rounds} rounds: tap Send again after each one.`;
+  if (!canNative && sl.alts) { // other ways to open it, e.g. Outlook or the computer's mail app
+    hint.append(' Or open in ');
+    sl.alts.forEach((x, i) => {
+      const a = Object.assign(document.createElement('a'), { href: x.href, target: '_blank', rel: 'noopener', textContent: x.label, onclick: onSend });
+      hint.append(i ? (i === sl.alts.length - 1 ? ' or ' : ', ') : '', a);
+    });
+    hint.append('.');
+  }
+  go.focus();
+}
+$('menu-pick').querySelectorAll('.kind-opt').forEach(b => b.onclick = () => chooseKind(b.dataset.kind));
+function onSend(ev) {
+  if (!pickTarget || !state.result) { ev.preventDefault(); return; }
+  if (canNative || pickTarget.download) ev.preventDefault(); // phones: system share menu instead of the link
+  if (pickTarget.download) { closeMenu(); saveFile().then(r => say(`Downloaded ${r.name}`), saveError); return; }
+  sendTo(pickTarget, this.textContent);
+}
+$('kind-go').onclick = onSend;
+$('menu-back').onclick = () => { showGrid(); $('menu-grid').querySelector('a:not(.waiting)')?.focus(); };
+
+// send the finished file to one app. Must run inside a tap: phones only open sharing (and browsers only open tabs) on one.
+// Chrome shares at most 10 files at once (with more it answers "Permission denied"), so photos go in rounds of 10
+const SHARE_MAX = 10;
+let round = 0;
+const roundLabel = (sl, total) => `Send photos ${round * SHARE_MAX + 1}–${Math.min(total, (round + 1) * SHARE_MAX)}` + (sl.native ? '' : ` to ${sl.label}`);
+async function sendTo(sl, via) {
+  const r = state.result, word = r.files ? 'photos' : 'video';
+  const alt = sl.alts?.find(x => x.label === via), appName = alt ? (alt.label === 'Mail app' ? 'your mail app' : alt.label) : (sl.appName || sl.label);
+  const many = canNative && r.files && r.files.length > SHARE_MAX;
+  if (!many) closeMenu();
+  copyText(sl.caption); // apps often drop shared text: the caption (without the link) is on the clipboard to paste
+  if (canNative) {
+    // phones: the system share menu, with the actual file(s) attached, where the KO picks the app
+    const all = r.files ? r.files.map(x => new File([x.blob], x.name, { type: 'image/jpeg' })) : [new File([r.blob], r.name, { type: r.blob.type })];
+    const files = many ? all.slice(round * SHARE_MAX, (round + 1) * SHARE_MAX) : all;
+    if (navigator.canShare({ files })) {
+      try {
+        await navigator.share({ files, text: sl.caption });
+        if (many) { // next round, or done
+          const sent = Math.min(all.length, (round + 1) * SHARE_MAX);
+          round++;
+          if (sent < all.length) { $('kind-go').textContent = roundLabel(sl, all.length); $('menu-status').textContent = `Photos 1–${sent} sent. Tap again for the rest.`; $('kind-go').focus(); return; }
+          closeMenu();
+        }
+        say(`Shared! The caption is copied too, in case ${sl.native ? 'the app' : sl.label} left it out.`);
+      } catch (e) {
+        if (e.name !== 'AbortError') { closeMenu(); try { await saveFile(); say(`Couldn’t open sharing, so the ${word} were saved.`); } catch (e2) { saveError(e2); } }
+      }
+      return;
+    }
+  }
+  // computers (or no file sharing): the Send link has opened the app itself (no link message); save the file(s) to drag in
+  try {
+    if (r.files && !isArtifact) { // separate JPEGs, so they go in as photos (a ZIP would arrive as a document)
+      for (const x of r.files) { await downloadBlob(x.blob, x.name); await new Promise(res => setTimeout(res, 250)); }
+    } else await saveFile();
+    const them = r.files ? 'them' : 'it';
+    say(`Your ${word} ${r.files ? 'are' : 'is'} saved${r.files && isArtifact ? ' as a ZIP: unzip, then' : '.'} Drag ${them} into ${sl.where} in ${appName} and paste the caption.`, 9000);
+  } catch (e) { saveError(e); }
+}
+
+function openMenu() {
+  buildMenu(); showGrid(); $('menu').hidden = false; $('backdrop').hidden = false; document.documentElement.classList.add('sheet'); $('share').setAttribute('aria-expanded', 'true');
+  $('menu-status').textContent = state.result ? `Your ${FMT[state.fmt].noun} is ready` : '';
+  // start making the file now, so it's ready by the time a target is picked
+  ensureFile().catch(() => {});
+  $('menu-grid').querySelector('a:not(.waiting)')?.focus();
+}
+function closeMenu() { $('menu').hidden = true; $('backdrop').hidden = true; document.documentElement.classList.remove('sheet'); $('share').setAttribute('aria-expanded', 'false'); }
+
+/* ---- the device's own share sheet, with the actual file attached (best on phones) ---- */
+const canShareFiles = (() => { try { return !!(navigator.canShare && navigator.canShare({ files: [new File([''], 'x.mp4', { type: 'video/mp4' })] })); } catch (_) { return false; } })();
+const canNative = canShareFiles && !isArtifact; // the system share menu with files attached (phones, outside the artifact frame)
+async function nativeShare() {
+  const r = state.result;
+  if (!r) { say(`Still making your ${fileWord()}… one moment`); return; }
+  const files = r.files ? r.files.map(x => new File([x.blob], x.name, { type: 'image/jpeg' })) : [new File([r.blob], r.name, { type: r.blob.type })];
+  const text = data.caption || `Our ${data.year}, wrapped at ${data.business}`;
+  closeMenu();
+  if (!navigator.canShare({ files })) { await saveFile(); say('This device can’t share this file directly, so it was downloaded.'); return; }
+  copyText(text + (data.shareUrl ? ' ' + data.shareUrl : ''));  // Instagram ignores shared text, so it's on the clipboard too
+  try { await navigator.share({ files, title: `Our ${data.year}, wrapped`, text }); say('Shared!'); }
+  catch (e) { if (e.name !== 'AbortError') { await saveFile(); say('Couldn’t open sharing, so the file was downloaded.'); } }
+}
+$('share').onclick = () => $('menu').hidden ? openMenu() : closeMenu();
+$('menu-x').onclick = () => { closeMenu(); $('share').focus(); };
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('menu').hidden) { closeMenu(); $('share').focus(); } });
+document.addEventListener('click', (e) => { if (!$('menu').hidden && !e.composedPath().some(n => n.id === 'menu' || n.id === 'share' || n.id === 'download')) closeMenu(); });
+$('backdrop').onclick = closeMenu;
+addEventListener('hashchange', () => location.reload());
+
+changed();
+</script>
+</body>
+</html>
