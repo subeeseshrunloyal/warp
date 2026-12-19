@@ -509,11 +509,11 @@ function shareLinks() {
     gm: { logo: 'M24 5.457v13.909c0 .904-.732 1.636-1.636 1.636h-3.819V11.73L12 16.64l-6.545-4.91v9.273H1.636A1.636 1.636 0 0 1 0 19.366V5.457c0-2.023 2.309-3.178 3.927-1.964L5.455 4.64 12 9.548l6.545-4.91 1.528-1.145C21.69 2.28 24 3.434 24 5.457z', bg: '#FFFFFF', fg: '#EA4335', ring: true },
   };
   return [
-    { label: 'Instagram', ...L.ig, href: 'https://www.instagram.com/', copy: text + ' ' + url, ask: true, app: 'https://www.instagram.com/', where: 'a new post (Create)', max: 20, square: true, caption: text },
-    { label: 'Facebook', ...L.fb, href: 'https://www.facebook.com/sharer/sharer.php?u=' + e(url), copy: text + ' ' + url, ask: true, app: 'https://www.facebook.com/', where: 'a new post', max: 20, caption: text },
-    { label: 'X', ...L.x, href: 'https://twitter.com/intent/tweet?text=' + e(text) + '&url=' + e(url), ask: true, app: 'https://x.com/compose/post', where: 'a new post', max: 4, caption: text },
-    { label: 'LinkedIn', ...L.li, href: 'https://www.linkedin.com/sharing/share-offsite/?url=' + e(url), ask: true, app: 'https://www.linkedin.com/feed/', where: 'a new post', max: 20, caption: text },
-    { label: 'WhatsApp', ...L.wa, href: 'https://wa.me/?text=' + e(text + ' ' + url), msg: true, ask: true, app: 'https://web.whatsapp.com/', appName: 'WhatsApp Web', where: 'a chat', caption: text },
+    { label: 'Instagram', ...L.ig, href: 'https://www.instagram.com/', copy: text + ' ' + url, ask: true, desktopApp: true, app: 'https://www.instagram.com/', where: 'a new post (Create)', max: 20, square: true, caption: text },
+    { label: 'Facebook', ...L.fb, href: 'https://www.facebook.com/sharer/sharer.php?u=' + e(url), copy: text + ' ' + url, ask: true, desktopApp: true, app: 'https://www.facebook.com/', where: 'a new post', max: 20, caption: text },
+    { label: 'X', ...L.x, href: 'https://twitter.com/intent/tweet?text=' + e(text) + '&url=' + e(url), ask: true, desktopApp: true, app: 'https://x.com/compose/post', where: 'a new post', max: 4, caption: text },
+    { label: 'LinkedIn', ...L.li, href: 'https://www.linkedin.com/sharing/share-offsite/?url=' + e(url), ask: true, desktopApp: true, app: 'https://www.linkedin.com/feed/', where: 'a new post', max: 20, caption: text },
+    { label: 'WhatsApp', ...L.wa, href: 'https://wa.me/?text=' + e(text + ' ' + url), msg: true, ask: true, desktopApp: true, app: 'https://web.whatsapp.com/', appName: 'WhatsApp Web', where: 'a chat', caption: text },
     { label: 'Email', ...L.gm, href: 'mailto:?subject=' + e(`Our ${data.year}, wrapped`) + '&body=' + e(text + '\n\n' + url), msg: true, ask: true, app: 'https://mail.google.com/mail/?view=cm&fs=1&su=' + e(`Our ${data.year}, wrapped`) + '&body=' + e(text), appName: 'Gmail',
       alts: [{ label: 'Outlook', href: 'https://outlook.live.com/mail/0/deeplink/compose?subject=' + e(`Our ${data.year}, wrapped`) + '&body=' + e(text) },
              { label: 'Mail app', href: 'mailto:?subject=' + e(`Our ${data.year}, wrapped`) + '&body=' + e(text) }], where: 'the email as attachments', mb: 25, caption: text },
@@ -577,6 +577,7 @@ function showPick(sl) {
   $('menu-hint').textContent = sl.download ? 'Pick photos or video to download.'
     : canNative ? `Pick photos or video: the share menu opens with ${sl.native ? 'it' : `it attached, then pick ${sl.label}`}.`
     : `A browser on a computer can’t put files into ${sl.label} by itself. Pick photos or video: it’s saved and ${sl.appName || sl.label} opens, so you can drag it into ${sl.where}.`;
+  if (!sl.download) $('menu-hint').textContent += installNote(sl);
   $('menu-status').textContent = '';
   $('menu-pick').querySelector('.kind-opt').focus();
 }
@@ -609,6 +610,7 @@ async function chooseKind(kind) {
   if (kind === 'slideshow' && sl.max && cnt > sl.max) hint.textContent += ` ${sl.label} takes ${sl.max} photos per post.`;
   if (sl.download) hint.textContent = kind === 'slideshow' ? `${state.result.files.length} JPEG photos${isArtifact ? ', saved together as one ZIP' : ', saved as one ZIP'}.` : `One MP4 video, ${mb(bytes)}.`;
   if (rounds > 1) hint.textContent += ` The share menu takes ${SHARE_MAX} photos at a time, so they go in ${rounds} rounds: tap Send again after each one.`;
+  if (!sl.download) hint.textContent += installNote(sl);
   if (!canNative && sl.alts) { // other ways to open it, e.g. Outlook or the computer's mail app
     hint.append(' Or open in ');
     sl.alts.forEach((x, i) => {
@@ -682,6 +684,12 @@ function closeMenu() { $('menu').hidden = true; $('backdrop').hidden = true; doc
 /* ---- the device's own share sheet, with the actual file attached (best on phones) ---- */
 const canShareFiles = (() => { try { return !!(navigator.canShare && navigator.canShare({ files: [new File([''], 'x.mp4', { type: 'video/mp4' })] })); } catch (_) { return false; } })();
 const canNative = canShareFiles && !isArtifact; // the system share menu with files attached (phones, outside the artifact frame)
+// On a computer the share menu lists only installed apps (Instagram, WhatsApp... from the app store), never the websites
+const isPhone = navigator.userAgentData?.mobile ?? (/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1));
+const isWindows = /Windows/i.test(navigator.userAgentData?.platform || navigator.userAgent);
+const installNote = sl => canNative && !isPhone && sl.desktopApp
+  ? ` Not in the list? Install the ${sl.label} app ${isWindows ? 'for Windows from the Microsoft Store' : 'for your computer'}, then try again: the share menu only shows installed apps, not websites.`
+  : '';
 async function nativeShare() {
   const r = state.result;
   if (!r) { say(`Still making your ${fileWord()}… one moment`); return; }
