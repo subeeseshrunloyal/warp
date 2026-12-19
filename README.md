@@ -15,8 +15,8 @@ Turns a KO's Wrapped cards into a file, in the web browser. Sharing (deeplinks) 
 ## Files
 ```
 index.html           the test page: card picker, format choice, live preview, Download + Share with… (desktop; phone layout under 700 px)
-mobile.html          same page locked to the phone layout (generated from index.html: edit index.html, then regenerate)
-sandbox.html         an iPhone frame with mobile.html running inside it, to see the phone UI on a computer
+mobile.html          an iPhone frame with phone.html inside it, to see the phone UI on a computer (a real phone opens phone.html directly)
+phone.html           same page locked to the phone layout (generated from index.html: edit index.html, then regenerate)
 wrapped-data.js      SAMPLE_WRAPPED (The Bark Knoxville) + normalizeWrapped() for a KO's API data
 wrapped-renderer.js  draws any frame (intro → cards → outro) on a canvas
 wrapped-export.js    exportReel · exportGif · exportSlideshow · zipFiles · downloadBlob (testing)
@@ -31,7 +31,7 @@ python -m http.server 8765      (in this folder)
 http://localhost:8765                                         → sample KO, 20 cards
 http://localhost:8765/?data=examples/paws-and-play.json       → another KO, 6 cards
 http://localhost:8765/#paws-and-play                          → same, short form
-http://localhost:8765/sandbox.html                            → phone sandbox
+http://localhost:8765/mobile.html                             → phone sandbox
 ```
 
 ## A KO's data (one JSON per KO)
